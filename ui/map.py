@@ -52,20 +52,19 @@ class Map:
             return self.left() + self.myMap.tile_width / 2, self.top() + self.myMap.tile_height / 2
 
         #next tile functions
-        def next_tile_right(self) -> Map.Tile:
-            if self.x < self.myMap.width - 1:
-                next_tile = self.myMap.tiles[self.x + 1][self.y]
-            else:
-                next_tile = self.myMap.tiles[0][self.y]
-
-            return next_tile
-
-        # TODO: Add next_tile_left, next_tile_up and next_tile_down
         def next_tile_left(self) -> Map.Tile:
             if self.x > 0:
                 next_tile = self.myMap.tiles[self.x - 1][self.y]
             else:
                 next_tile = self.myMap.tiles[self.myMap.map_width - 1][self.y]
+
+            return next_tile
+
+        def next_tile_right(self) -> Map.Tile:
+            if self.x < self.myMap.width - 1:
+                next_tile = self.myMap.tiles[self.x + 1][self.y]
+            else:
+                next_tile = self.myMap.tiles[0][self.y]
 
             return next_tile
 
@@ -86,6 +85,17 @@ class Map:
     ###################################################################################
     # End of Tile class
     ###################################################################################
+
+    class Player:
+        def __init__(self, start: Map.Tile, map: Map):
+            self.position = start
+            self.myMap = map
+
+        def render(self, screen: pygame.Surface):
+            img_player = pygame.image.load("assets/pngs/rocket.png")
+            img_player = pygame.transform.scale(img_player, (img_player.get_width() * 0.5, img_player.get_height() * 0.5))
+
+            screen.blit(img_player, self.position.top_left())
 
     #create actual map       
     def __init__(self):
@@ -171,7 +181,7 @@ class Map:
                 if this_tile.has_right:
                     this_tile.next_tile_right().has_left = True
 
-
+        self.player = Map.Player(self.tiles[5][7], self)
 
     #calculate map size
     def map_width(self):
@@ -244,80 +254,32 @@ class Map:
             for x in range(self.width):
                 this_tile = self.tiles[x][y]
 
-                top_left_x = x * self.tile_width + self.offset_x
-                top_left_y = y * self.tile_height + self.offset_y
-
                 #draw top and bottom walls
                 if this_tile.has_top:
                     pygame.draw.line(
                         screen, line_colour, this_tile.top_left(), this_tile.top_right(), line_width
                     )
 
-                # TODO: Use new bottom_left and bottom_right methods
                 if this_tile.has_bottom:
                     pygame.draw.line(
-                        screen, line_colour,(top_left_x, top_left_y + self.tile_height),
-                        (top_left_x + self.tile_width, top_left_y + self.tile_height), line_width
+                        screen, line_colour, this_tile.bottom_left(),
+                        this_tile.bottom_right(), line_width
                     )
 
                 #draw left and right walls  
-                # TODO: Use new bottom_left method
                 if this_tile.has_left:
                     pygame.draw.line(
                         screen, line_colour, this_tile.top_left(),
-                        (top_left_x, top_left_y + self.tile_height), line_width
+                        this_tile.bottom_left(), line_width
                     )
 
-                # TODO: Use new top_right and bottom_right methods
                 if this_tile.has_right:
                     pygame.draw.line(
-                        screen, line_colour,(top_left_x + self.tile_width, top_left_y),
-                        (top_left_x + self.tile_width, top_left_y + self.tile_height), line_width
+                        screen, line_colour, this_tile.top_right(),
+                        this_tile.bottom_right(), line_width
                     )
 
                 if this_tile.has_pellet:
                     pygame.draw.circle(screen, pellet_colour, this_tile.center(), 2)
 
-
-class Player:
-    def __init__(self, x: int, y:int, map: Map, screen: pygame.Surface):
-        self.x = x
-        self.y = y
-        self.myMap = map
-
-    def render(self, top_left_x: int, top_left_y: int, screen: pygame.Surface):
-        player = pygame.image.load("assets/pngs/rocket.png")
-        # player = pygame.transform.sca
-
-        screen.blit(player, (top_left_x, top_left_y))
-
-#inital map array print
-# for y in range(myMap.height):
-#     for x in range(myMap.width):
-#         if myMap.tiles[x][y].top:
-#             print("-", end='')
-#         else:
-#             print(" ", end='')
-
-#         if myMap.tiles[x][y].bottom:
-#             print("+", end='')
-#         else:
-#             print(" ", end='')
-
-#         #
-
-#     print()
-
-# for y in range(myMap.height):
-#     for x in range(myMap.width):
-#         if myMap.tiles[x][y].left:
-#             print("(", end='')
-#         else:
-#             print(" ", end='')
-
-#         if myMap.tiles[x][y].left:
-#             print(")", end='')
-#         else:
-#             print(" ", end='')
-
-#     print()
+        self.player.render(screen)

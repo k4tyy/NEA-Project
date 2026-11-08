@@ -1,4 +1,5 @@
 import sys
+import time
 import pygame
 #from ui.select_level import difficulty_level
 from ui.map import Map
@@ -58,6 +59,19 @@ def game(my_difficulty_level):
     myMap.render(screen)
 
     pygame.display.flip()
+
+    time.sleep(3)
+
+    for i in range(0, 5):
+
+        old_position = myMap.player
+        
+        myMap.player.position = old_position.next_tile_right()
+        myMap.player.render(screen)
+
+        pygame.display.flip()
+
+        time.sleep(0.5)
 
     running = True
 
