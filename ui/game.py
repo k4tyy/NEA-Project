@@ -62,18 +62,14 @@ def game(my_difficulty_level):
 
     time.sleep(3)
 
+    # for i in range(0, 5):
 
+    #     myMap.player.move_right(screen)
+    #     myMap.player.render(screen)
 
-    for i in range(0, 5):
+    #     pygame.display.flip()
 
-        old_position = myMap.player
-        
-        myMap.player.position = old_position.next_tile_right()
-        myMap.player.render(screen)
-
-        pygame.display.flip()
-
-        time.sleep(0.5)
+    #     time.sleep(0.5)
 
     running = True
 
@@ -96,12 +92,13 @@ def game(my_difficulty_level):
                 sys.exit()
             if event.type == pygame.KEYDOWN: #checks for keys being pressed
                 if event.key == pygame.K_a:
-                    myMap.player.move_left()
+                    myMap.player.move_left(screen)
                 if event.key == pygame.K_d:
-                    moving_right = True
+                    myMap.player.move_right(screen)
                 if event.key == pygame.K_w:
-                    moving_up = True
+                    myMap.player.move_up(screen)
                 if event.key == pygame.K_s:
+                    myMap.player.move_down(screen)
                     moving_down = True
             if event.type == pygame.KEYUP: #checks for keys being released
                 if event.key == pygame.K_a:

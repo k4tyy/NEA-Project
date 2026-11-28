@@ -33,7 +33,7 @@ while running:
                 moving = False
         
     
-    screen.fill((34,34, 77))
+    # screen.fill((34,34, 77))
     screen.blit(map, (x, 100))
     
     test = font.render("HELLO", True, "white")

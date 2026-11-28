@@ -82,6 +82,43 @@ class Map:
             else:
                 return None
 
+        def render(self, screen: pygame.Surface):
+            #line set up
+            line_colour = (66, 68, 129)
+            pellet_colour = (66, 168, 129)
+            line_width = 5
+
+            bg = pygame.Rect(self.left(), self.top(), self.myMap.tile_width, self.myMap.tile_height)
+            pygame.draw.rect(screen, (34, 34, 77), bg)
+
+            #draw top and bottom walls
+            if self.has_top:
+                pygame.draw.line(
+                    screen, line_colour, self.top_left(), self.top_right(), line_width
+                )
+
+            if self.has_bottom:
+                pygame.draw.line(
+                    screen, line_colour, self.bottom_left(),
+                    self.bottom_right(), line_width
+                )
+
+            #draw left and right walls  
+            if self.has_left:
+                pygame.draw.line(
+                    screen, line_colour, self.top_left(),
+                    self.bottom_left(), line_width
+                )
+
+            if self.has_right:
+                pygame.draw.line(
+                    screen, line_colour, self.top_right(),
+                    self.bottom_right(), line_width
+                )
+
+            if self.has_pellet:
+                pygame.draw.circle(screen, pellet_colour, self.center(), 2)
+
     ###################################################################################
     # End of Tile class
     ###################################################################################
@@ -97,16 +134,26 @@ class Map:
 
             screen.blit(img_player, self.position.top_left())
 
-        def move_left(self):
+        def move_left(self, screen: pygame.Surface):
             return 
 
-        def move_right(self):
+        def move_right(self, screen: pygame.Surface):
+             old_position = self.position
+             
+             #TODO: Code to make it slide
+
+             self.position = old_position.next_tile_right() 
+
+             old_position.render(screen)
+
+             self.render(screen)
+
+             pygame.display.flip()
+
+        def move_up(self, screen: pygame.Surface):
             return 
 
-        def move_up(self):
-            return 
-
-        def move_down(self):
+        def move_down(self, screen: pygame.Surface):
             return 
 
 
@@ -254,10 +301,10 @@ class Map:
 
     #function to draw map
     def render(self, screen: pygame.Surface):
-        #line set up
-        line_colour = (66, 68, 129)
-        pellet_colour = (66, 168, 129)
-        line_width = 5
+        # #line set up
+        # line_colour = (66, 68, 129)
+        # pellet_colour = (66, 168, 129)
+        # line_width = 5
 
         self.offset_x = (screen.get_width() - self.map_width())/2
         self.offset_y = (screen.get_height() - self.map_height())/2
@@ -266,33 +313,6 @@ class Map:
         for y in range(self.height):
             for x in range(self.width):
                 this_tile = self.tiles[x][y]
-
-                #draw top and bottom walls
-                if this_tile.has_top:
-                    pygame.draw.line(
-                        screen, line_colour, this_tile.top_left(), this_tile.top_right(), line_width
-                    )
-
-                if this_tile.has_bottom:
-                    pygame.draw.line(
-                        screen, line_colour, this_tile.bottom_left(),
-                        this_tile.bottom_right(), line_width
-                    )
-
-                #draw left and right walls  
-                if this_tile.has_left:
-                    pygame.draw.line(
-                        screen, line_colour, this_tile.top_left(),
-                        this_tile.bottom_left(), line_width
-                    )
-
-                if this_tile.has_right:
-                    pygame.draw.line(
-                        screen, line_colour, this_tile.top_right(),
-                        this_tile.bottom_right(), line_width
-                    )
-
-                if this_tile.has_pellet:
-                    pygame.draw.circle(screen, pellet_colour, this_tile.center(), 2)
+                this_tile.render(screen)
 
         self.player.render(screen)
