@@ -97,6 +97,19 @@ class Map:
 
             screen.blit(img_player, self.position.top_left())
 
+        def move_left(self):
+            return 
+
+        def move_right(self):
+            return 
+
+        def move_up(self):
+            return 
+
+        def move_down(self):
+            return 
+
+
     #create actual map       
     def __init__(self):
         self.width = 17
