@@ -56,7 +56,7 @@ class Map:
             if self.x > 0:
                 next_tile = self.myMap.tiles[self.x - 1][self.y]
             else:
-                next_tile = self.myMap.tiles[self.myMap.map_width - 1][self.y]
+                next_tile = self.myMap.tiles[self.myMap.width - 1][self.y]
 
             return next_tile
 
@@ -73,14 +73,14 @@ class Map:
                 next_tile = self.myMap.tiles[self.x][self.y - 1]
                 return next_tile
             else:
-                return None
+                return self
 
         def next_tile_down(self) -> Map.Tile:
-            if self.y < self.myMap.map_height - 1:
+            if self.y < (self.myMap.height - 1):
                 next_tile = self.myMap.tiles[self.x][self.y + 1]
                 return next_tile
             else:
-                return None
+                return self
 
         def render(self, screen: pygame.Surface):
             #line set up
@@ -135,26 +135,56 @@ class Map:
             screen.blit(img_player, self.position.top_left())
 
         def move_left(self, screen: pygame.Surface):
-            return 
+            old_position = self.position
+             
+            #TODO: Code to make it slide
+
+            self.position = old_position.next_tile_left() 
+
+            old_position.render(screen)
+
+            self.render(screen)
+
+            pygame.display.flip()
 
         def move_right(self, screen: pygame.Surface):
-             old_position = self.position
+            old_position = self.position
+             
+            #TODO: Code to make it slide
+
+            self.position = old_position.next_tile_right() 
+
+            old_position.render(screen)
+
+            self.render(screen)
+
+            pygame.display.flip()
+
+        def move_up(self, screen: pygame.Surface):
+            old_position = self.position
              
              #TODO: Code to make it slide
 
-             self.position = old_position.next_tile_right() 
+            self.position = old_position.next_tile_up() 
 
-             old_position.render(screen)
+            old_position.render(screen)
 
-             self.render(screen)
+            self.render(screen)
 
-             pygame.display.flip()
-
-        def move_up(self, screen: pygame.Surface):
-            return 
+            pygame.display.flip() 
 
         def move_down(self, screen: pygame.Surface):
-            return 
+            old_position = self.position
+             
+            #TODO: Code to make it slide
+
+            self.position = old_position.next_tile_down() 
+
+            old_position.render(screen)
+
+            self.render(screen)
+
+            pygame.display.flip()
 
 
     #create actual map       
