@@ -74,14 +74,6 @@ def game(my_difficulty_level):
     running = True
 
     #player travel directions based on WASD keys
-    moving_left = False
-    moving_right = False
-    moving_up = False
-    moving_down = False
-
-    if moving_left:
-        NotImplemented        
-
 
     #game event loop
     while running:
@@ -90,6 +82,7 @@ def game(my_difficulty_level):
                 running = False
                 pygame.quit()
                 sys.exit()
+            #player travel directions based on WASD keys
             if event.type == pygame.KEYDOWN: #checks for keys being pressed
                 if event.key == pygame.K_a:
                     myMap.player.move_left(screen)
@@ -99,14 +92,13 @@ def game(my_difficulty_level):
                     myMap.player.move_up(screen)
                 if event.key == pygame.K_s:
                     myMap.player.move_down(screen)
-                    moving_down = True
-            if event.type == pygame.KEYUP: #checks for keys being released
-                if event.key == pygame.K_a:
-                    moving_left = False
-                if event.key == pygame.K_d:
-                    moving_right = False
-                if event.key == pygame.K_w:
-                    moving_up = False
-                if event.key == pygame.K_s:
-                    moving_down = False
+            # if event.type == pygame.KEYUP: #checks for keys being released
+            #     if event.key == pygame.K_a:
+            #         moving_left = False
+            #     if event.key == pygame.K_d:
+            #         moving_right = False
+            #     if event.key == pygame.K_w:
+            #         moving_up = False
+            #     if event.key == pygame.K_s:
+            #         moving_down = False
     pygame.quit()
