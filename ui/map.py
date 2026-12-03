@@ -3,11 +3,17 @@ import pygame
 #from ui.tile import Tile
 
 class Map:
+    #set size of tile
+    tile_height = 30
+    tile_width = 30
+
 
     ###################################################################################
     #tile class - subclass of Map
     ###################################################################################
     class Tile:
+        line_width = 5
+
         def __init__(self, x: int, y:int, map: Map):
             self.x = x
             self.y = y
@@ -20,18 +26,19 @@ class Map:
 
             self.has_pellet = True
 
+
         #functions to return screen coordinates of tile
         def left(self) -> int:
-            return self.x * self.myMap.tile_width + self.myMap.offset_x
+            return self.x * Map.tile_width + self.myMap.offset_x
 
         def right(self) -> int:
-            return self.left() + self.myMap.tile_width
+            return self.left() + Map.tile_width
 
         def top(self) -> int:
-            return self.y * self.myMap.tile_height + self.myMap.offset_y
+            return self.y * Map.tile_height + self.myMap.offset_y
 
         def bottom(self) -> int:
-            return self.top() + self.myMap.tile_height
+            return self.top() + Map.tile_height
 
 
         #functions to return corners of tile
@@ -47,9 +54,23 @@ class Map:
         def bottom_right(self) -> tuple[int, int]:
             return self.right(), self.bottom()
 
+
+
+        def top_left_line_coord(self) -> tuple[int, int]:
+            return self.left() + Map.Tile.line_width // 2, self.top() + Map.Tile.line_width // 2
+
+        def top_right_line_coord(self) -> tuple[int, int]:
+            return self.right() - Map.Tile.line_width // 2, self.top() + Map.Tile.line_width // 2
+
+        def bottom_left_line_coord(self) -> tuple[int, int]:
+            return self.left() + Map.Tile.line_width // 2, self.bottom() - Map.Tile.line_width // 2
+
+        def bottom_right_line_coord(self) -> tuple[int, int]:
+            return self.right() - Map.Tile.line_width // 2, self.bottom() - Map.Tile.line_width // 2
+
         #center of each tile
         def center(self) -> tuple[int, int]:
-            return self.left() + self.myMap.tile_width / 2, self.top() + self.myMap.tile_height / 2
+            return self.left() + Map.tile_width / 2, self.top() + Map.tile_height / 2
 
         #next tile functions
         def next_tile_left(self) -> Map.Tile:
@@ -85,35 +106,42 @@ class Map:
         def render(self, screen: pygame.Surface):
             #line set up
             line_colour = (66, 68, 129)
-            pellet_colour = (66, 168, 129)
-            line_width = 5
 
-            bg = pygame.Rect(self.left(), self.top(), self.myMap.tile_width, self.myMap.tile_height)
+            top_line_colour = (0, 0, 0)
+            bottom_line_colour = (25, 125, 26)
+            left_line_colour = (50, 80, 200)
+            right_line_colour = (200, 30, 60)
+
+            pellet_colour = (66, 168, 129)
+            
+
+            bg = pygame.Rect(self.left(), self.top(), Map.tile_width, Map.tile_height)
             pygame.draw.rect(screen, (34, 34, 77), bg)
 
             #draw top and bottom walls
             if self.has_top:
                 pygame.draw.line(
-                    screen, line_colour, self.top_left(), self.top_right(), line_width
+                    screen, top_line_colour, self.top_left_line_coord(),
+                    self.top_right_line_coord(), Map.Tile.line_width
                 )
 
             if self.has_bottom:
                 pygame.draw.line(
-                    screen, line_colour, self.bottom_left(),
-                    self.bottom_right(), line_width
+                    screen, bottom_line_colour, self.bottom_left_line_coord(),
+                    self.bottom_right_line_coord(), Map.Tile.line_width
                 )
 
             #draw left and right walls  
             if self.has_left:
                 pygame.draw.line(
-                    screen, line_colour, self.top_left(),
-                    self.bottom_left(), line_width
+                    screen, left_line_colour, self.top_left_line_coord(),
+                    self.bottom_left_line_coord(), Map.Tile.line_width
                 )
 
             if self.has_right:
                 pygame.draw.line(
-                    screen, line_colour, self.top_right(),
-                    self.bottom_right(), line_width
+                    screen, right_line_colour, self.top_right_line_coord(),
+                    self.bottom_right_line_coord(), Map.Tile.line_width
                 )
 
             if self.has_pellet:
@@ -132,9 +160,37 @@ class Map:
             img_player = pygame.image.load("assets/pngs/rocket.png")
             img_player = pygame.transform.scale(img_player, (img_player.get_width() * 0.5, img_player.get_height() * 0.5))
 
-            screen.blit(img_player, self.position.top_left())
+            screen.blit(img_player, 
+                        (self.position.left() + (Map.tile_width - img_player.get_width())//2, self.position.top()))
+
+        def can_move_left(self):
+            if self.position.has_left:
+                return False
+
+            return True
+
+        def can_move_right(self):
+            if self.position.has_right:
+                return False
+
+            return True
+
+        def can_move_up(self):
+            if self.position.has_top:
+                return False
+
+            return True
+
+        def can_move_down(self):
+            if self.position.has_bottom:
+                return False
+
+            return True
 
         def move_left(self, screen: pygame.Surface):
+            if not self.can_move_left():
+                return
+            
             old_position = self.position
              
             #TODO: Code to make it slide
@@ -148,6 +204,8 @@ class Map:
             pygame.display.flip()
 
         def move_right(self, screen: pygame.Surface):
+            if not self.can_move_right():
+                return
             old_position = self.position
              
             #TODO: Code to make it slide
@@ -161,6 +219,8 @@ class Map:
             pygame.display.flip()
 
         def move_up(self, screen: pygame.Surface):
+            if not self.can_move_up():
+                return
             old_position = self.position
              
              #TODO: Code to make it slide
@@ -174,6 +234,9 @@ class Map:
             pygame.display.flip() 
 
         def move_down(self, screen: pygame.Surface):
+            if not self.can_move_down():
+                return
+            
             old_position = self.position
              
             #TODO: Code to make it slide
@@ -191,10 +254,6 @@ class Map:
     def __init__(self):
         self.width = 17
         self.height = 17
-
-        #set size of tile
-        self.tile_height = 30
-        self.tile_width = 30
 
         self.tiles = [[Map.Tile(x, y, self) for y in range(self.height)] for x in range(self.width)] 
 
@@ -264,10 +323,19 @@ class Map:
         self.set_bottom_only(4, 15)
         self.set_bottom_only(12, 15)
 
+        self.tiles[0][7].has_left = False
+        self.tiles[self.width - 1][7].has_right = False
+
         for y in range(self.height):
             for x in range(self.width):
                 this_tile = self.tiles[x][y]
 
+                if this_tile.has_top and y > 0:
+                    this_tile.next_tile_up().has_bottom = True
+                if this_tile.has_bottom and y < self.height - 1:
+                    this_tile.next_tile_down().has_top = True
+                if this_tile.has_left:
+                    this_tile.next_tile_left().has_right = True
                 if this_tile.has_right:
                     this_tile.next_tile_right().has_left = True
 
@@ -275,10 +343,10 @@ class Map:
 
     #calculate map size
     def map_width(self):
-        return self.width * self.tile_width
+        return self.width * Map.tile_width
 
     def map_height(self):
-        return self.height * self.tile_height
+        return self.height * Map.tile_height
 
     #function to add box
     def create_block(self, top_left_x, top_left_y, block_width, block_height, has_pellet = False):
