@@ -1,4 +1,3 @@
-import sys
 import pygame
 from enum import Enum, auto
 
@@ -101,15 +100,3 @@ def select_level_menu() -> difficulty_level:
         screen.blit(text, text_rect)
 
         pygame.display.flip()
-
-
-# def pacman(level):
-#    play_screen = pygame.Rect((screen.get_width() - 800) // 2, (screen.get_height() - 700) // 2, 800, 700)
-#    pygame.draw.rect(screen, (69,75,145), play_screen)
-
-    #if level == "easy":
-        #easy pacman
-    #elif level == "medium":
-        #medium pacman
-    #else:
-        #hard pacman

@@ -1,9 +1,7 @@
 import sys
 import time
 import pygame
-#from ui.select_level import difficulty_level
 from ui.map import Map
-#from ui.tile import Tile
 
 #paused tab creation
 def pause_game():
@@ -19,19 +17,23 @@ def game(my_difficulty_level):
 
     screen.fill((34,34, 77))
 
+    #set game stats
     current_score = 0
     high_score = 0
     lives = 3
 
+    #fonts
     small_font = pygame.font.Font("assets/fonts/PixelOperatorMono8-Bold.ttf", 25)
     big_font = pygame.font.Font("assets/fonts/PixelOperatorMono8-Bold.ttf", 75)
 
-    
+
+    #display scores
     current_score_text = small_font.render(f"CURRENT SCORE: {current_score}", True, "white")
     screen.blit(current_score_text, (0, 5))
 
     high_score_text = small_font.render(f"HIGH SCORE: {high_score}", True, "white")
     screen.blit(high_score_text, (660, 5))
+
 
     #heart png loads and coordinates
     heart1 = pygame.image.load("assets/pngs/red_heart.png").convert_alpha()
@@ -61,6 +63,7 @@ def game(my_difficulty_level):
     screen.blit(heart1, (10, 800))
     screen.blit(heart2, (90, 800))
     screen.blit(heart3, (170, 800))
+    
 
     #draw map
     myMap = Map()
@@ -69,19 +72,7 @@ def game(my_difficulty_level):
     #update screen
     pygame.display.flip()
 
-
-    # for i in range(0, 5):
-
-    #     myMap.player.move_right(screen)
-    #     myMap.player.render(screen)
-
-    #     pygame.display.flip()
-
-    #     time.sleep(0.5)
-
     running = True
-
-    #player travel directions based on WASD keys
 
     #game event loop
     while running:

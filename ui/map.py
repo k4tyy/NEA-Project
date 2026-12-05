@@ -7,7 +7,6 @@ class Map:
     tile_height = 30
     tile_width = 30
 
-
     ###################################################################################
     #tile class - subclass of Map
     ###################################################################################
@@ -39,7 +38,7 @@ class Map:
 
         def bottom(self) -> int:
             return self.top() + Map.tile_height
-
+        
 
         #functions to return corners of tile
         def top_left(self) -> tuple[int, int]:
@@ -53,9 +52,9 @@ class Map:
 
         def bottom_right(self) -> tuple[int, int]:
             return self.right(), self.bottom()
+        
 
-
-
+        #coordinates for drawing walls of each tile
         def top_left_line_coord(self) -> tuple[int, int]:
             return self.left() + Map.Tile.line_width // 2, self.top() + Map.Tile.line_width // 2
 
@@ -68,11 +67,13 @@ class Map:
         def bottom_right_line_coord(self) -> tuple[int, int]:
             return self.right() - Map.Tile.line_width // 2, self.bottom() - Map.Tile.line_width // 2
 
+
         #center of each tile
         def center(self) -> tuple[int, int]:
             return self.left() + Map.tile_width / 2, self.top() + Map.tile_height / 2
 
-        #next tile functions
+
+        #adjacent tile functions
         def next_tile_left(self) -> Map.Tile:
             if self.x > 0:
                 next_tile = self.myMap.tiles[self.x - 1][self.y]
@@ -103,6 +104,8 @@ class Map:
             else:
                 return self
 
+
+        #render map function
         def render(self, screen: pygame.Surface):
             #line set up
             line_colour = (66, 68, 129)
@@ -118,7 +121,7 @@ class Map:
             bg = pygame.Rect(self.left(), self.top(), Map.tile_width, Map.tile_height)
             pygame.draw.rect(screen, (34, 34, 77), bg)
 
-            #draw top and bottom walls
+            #draw walls
             if self.has_top:
                 pygame.draw.line(
                     screen, top_line_colour, self.top_left_line_coord(),
@@ -131,7 +134,6 @@ class Map:
                     self.bottom_right_line_coord(), Map.Tile.line_width
                 )
 
-            #draw left and right walls  
             if self.has_left:
                 pygame.draw.line(
                     screen, left_line_colour, self.top_left_line_coord(),
@@ -144,18 +146,22 @@ class Map:
                     self.bottom_right_line_coord(), Map.Tile.line_width
                 )
 
+            #draw pellet
             if self.has_pellet:
                 pygame.draw.circle(screen, pellet_colour, self.center(), 2)
 
     ###################################################################################
-    # End of Tile class
+    #end of Tile class
     ###################################################################################
 
+    #Player class
     class Player:
         def __init__(self, start: Map.Tile, map: Map):
             self.position = start
             self.myMap = map
 
+
+        #display player image
         def render(self, screen: pygame.Surface):
             img_player = pygame.image.load("assets/pngs/rocket.png")
             img_player = pygame.transform.scale(img_player, (img_player.get_width() * 0.5, img_player.get_height() * 0.5))
@@ -163,6 +169,8 @@ class Map:
             screen.blit(img_player, 
                         (self.position.left() + (Map.tile_width - img_player.get_width())//2, self.position.top()))
 
+
+        #check for clear path
         def can_move_left(self):
             if self.position.has_left:
                 return False
@@ -187,6 +195,8 @@ class Map:
 
             return True
 
+
+        #movement functions
         def move_left(self, screen: pygame.Surface):
             if not self.can_move_left():
                 return
@@ -323,13 +333,17 @@ class Map:
         self.set_bottom_only(4, 15)
         self.set_bottom_only(12, 15)
 
+        #clear tunnel walls
         self.tiles[0][7].has_left = False
         self.tiles[self.width - 1][7].has_right = False
+        
 
+        #loop through each tile in grid
         for y in range(self.height):
             for x in range(self.width):
                 this_tile = self.tiles[x][y]
 
+                #draw wall if tile has a wall
                 if this_tile.has_top and y > 0:
                     this_tile.next_tile_up().has_bottom = True
                 if this_tile.has_bottom and y < self.height - 1:
@@ -339,7 +353,9 @@ class Map:
                 if this_tile.has_right:
                     this_tile.next_tile_right().has_left = True
 
+        #draw player at set coordinate
         self.player = Map.Player(self.tiles[5][7], self)
+
 
     #calculate map size
     def map_width(self):
@@ -347,6 +363,7 @@ class Map:
 
     def map_height(self):
         return self.height * Map.tile_height
+
 
     #function to add box
     def create_block(self, top_left_x, top_left_y, block_width, block_height, has_pellet = False):
@@ -361,6 +378,7 @@ class Map:
         for y in range(top_left_y, top_left_y + block_height):
             for x in range(top_left_x, top_left_x + block_width):
                 self.tiles[x][y].has_pellet = has_pellet
+
 
     #functions to remove uncesessary lines
     #top line only
