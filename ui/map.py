@@ -162,12 +162,22 @@ class Map:
 
 
         #display player image
-        def render(self, screen: pygame.Surface):
+        def render(self, screen: pygame.Surface, direction):
             img_player = pygame.image.load("assets/pngs/rocket.png")
             img_player = pygame.transform.scale(img_player, (img_player.get_width() * 0.5, img_player.get_height() * 0.5))
 
+            if direction == "up":
+                pass
+            elif direction == "down":
+                img_player = pygame.transform.rotate(img_player, 180)
+            elif direction == "left":
+                img_player = pygame.transform.rotate(img_player, 90)
+            elif direction == "right":
+                img_player = pygame.transform.rotate(img_player, 270)
+
             screen.blit(img_player, 
-                        (self.position.left() + (Map.tile_width - img_player.get_width())//2, self.position.top()))
+                        (self.position.left() + (Map.tile_width - img_player.get_width())//2,
+                          self.position.top() + (Map.tile_height - img_player.get_width())//2))
 
 
         #check for clear path
@@ -209,7 +219,7 @@ class Map:
 
             old_position.render(screen)
 
-            self.render(screen)
+            self.render(screen, direction="left")
 
             pygame.display.flip()
 
@@ -224,7 +234,7 @@ class Map:
 
             old_position.render(screen)
 
-            self.render(screen)
+            self.render(screen, direction="right")
 
             pygame.display.flip()
 
@@ -239,7 +249,7 @@ class Map:
 
             old_position.render(screen)
 
-            self.render(screen)
+            self.render(screen, direction="up")
 
             pygame.display.flip() 
 
@@ -255,7 +265,7 @@ class Map:
 
             old_position.render(screen)
 
-            self.render(screen)
+            self.render(screen, direction="down")
 
             pygame.display.flip()
 
@@ -336,7 +346,7 @@ class Map:
         #clear tunnel walls
         self.tiles[0][7].has_left = False
         self.tiles[self.width - 1][7].has_right = False
-        
+
 
         #loop through each tile in grid
         for y in range(self.height):
@@ -354,7 +364,7 @@ class Map:
                     this_tile.next_tile_right().has_left = True
 
         #draw player at set coordinate
-        self.player = Map.Player(self.tiles[5][7], self)
+        self.player = Map.Player(self.tiles[8][12], self)
 
 
     #calculate map size
@@ -431,4 +441,4 @@ class Map:
                 this_tile = self.tiles[x][y]
                 this_tile.render(screen)
 
-        self.player.render(screen)
+        self.player.render(screen, direction="up")

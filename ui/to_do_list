@@ -2,6 +2,7 @@ MUST DO
 player collect pellets
 
 OPTIONAL
+rotate player image with direction
 smooth movement of player
 repeat movement if key held down 
 fill in gaps in map
