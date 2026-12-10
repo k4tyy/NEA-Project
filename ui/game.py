@@ -62,6 +62,7 @@ def game(my_difficulty_level):
     #draw map
     myMap = Map(score)
     myMap.render()
+    myMap.enemy1.render()
 
     #update screen
     pygame.display.flip()

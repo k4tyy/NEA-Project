@@ -26,6 +26,7 @@ class Score:
                                                   True, "white", Map.BACKGROUND_COLOUR)
         screen.blit(high_score_text, (660, 5))
 
+
 class DirEnum(Enum):
     UP = auto()
     DOWN = auto()
@@ -50,7 +51,7 @@ class Map:
 
         ###################################################################################
         #feature classes
-        #
+        
         #all of these have render and step_on methods.
         ###################################################################################
         class NoFeature:
@@ -58,7 +59,7 @@ class Map:
                 self.position = tile
 
             def render(self):
-                # Do nothing
+                #do nothing
                 pass
 
             def step_on(self):
@@ -83,6 +84,9 @@ class Map:
                     self.has_pellet = False
 
                     self.position.myMap.score.add(10)
+
+        #TODO add powerup boost class
+
 
         def __init__(self, x: int, y:int, map: Map):
             self.x = x
@@ -225,7 +229,7 @@ class Map:
             screen = pygame.display.get_surface()
 
             img_player = pygame.image.load("assets/pngs/rocket.png")
-            img_player = pygame.transform.scale(img_player, (img_player.get_width() * 0.5, img_player.get_height() * 0.5))
+            img_player = pygame.transform.scale(img_player, (img_player.get_width() * 0.4, img_player.get_height() * 0.5))
 
             if direction == DirEnum.UP:
                 pass
@@ -238,7 +242,7 @@ class Map:
 
             screen.blit(img_player, 
                         (self.position.left() + (Map.Tile.WIDTH - img_player.get_width())//2,
-                          self.position.top() + (Map.Tile.HEIGHT - img_player.get_width())//2))
+                          self.position.top() + (Map.Tile.HEIGHT - img_player.get_height())//2))
 
 
         #check for clear path
@@ -274,6 +278,21 @@ class Map:
             self.render(direction)
 
             pygame.display.flip()
+
+    class Enemy:
+        def __init__(self, start: Map.Tile):
+                    self.position = start
+
+        #display player image
+        def render(self):
+            screen = pygame.display.get_surface()
+
+            img_enemy = pygame.image.load("assets/pngs/pink_alien.png")
+            img_enemy = pygame.transform.scale(img_enemy, (img_enemy.get_width() * 0.4, img_enemy.get_height() * 0.5))
+
+            screen.blit(img_enemy, 
+                        (self.position.left() + (Map.Tile.WIDTH - img_enemy.get_width())//2,
+                        self.position.top() + (Map.Tile.HEIGHT - img_enemy.get_height())//2))
 
     #create actual map       
     def __init__(self, score: Score):
@@ -369,6 +388,9 @@ class Map:
 
         #draw player at set coordinate
         self.player = Map.Player(self.tiles[8][12])
+
+        #draw enemy 1
+        self.enemy1 = Map.Enemy(self.tiles[8][7])
 
 
     #calculate map size

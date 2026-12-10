@@ -6,5 +6,3 @@ class ui_mode(Enum):
     GAME = 3
     MULTIPLAYER = 4
     CUSTOMISE = 5
-
-    
