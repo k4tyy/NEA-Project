@@ -2,11 +2,14 @@ import sys
 import time
 import pygame
 from ui.map import Map
+from ui.map import Score
+from ui.map import DirEnum
 
 #paused tab creation
 def pause_game():
     pause_tab = pygame.Rect((screen.get_width() - 700) // 2, (screen.get_height() - 620) // 2, 700, 620)
     pygame.draw.rect(screen, "white", pause_tab)
+    # TODO
 
 #game function to run the game
 def game(my_difficulty_level):
@@ -18,22 +21,11 @@ def game(my_difficulty_level):
     screen.fill((34,34, 77))
 
     #set game stats
-    current_score = 0
-    high_score = 0
+    
     lives = 3
 
     #fonts
-    small_font = pygame.font.Font("assets/fonts/PixelOperatorMono8-Bold.ttf", 25)
     big_font = pygame.font.Font("assets/fonts/PixelOperatorMono8-Bold.ttf", 75)
-
-
-    #display scores
-    current_score_text = small_font.render(f"CURRENT SCORE: {current_score}", True, "white")
-    screen.blit(current_score_text, (0, 5))
-
-    high_score_text = small_font.render(f"HIGH SCORE: {high_score}", True, "white")
-    screen.blit(high_score_text, (660, 5))
-
 
     #heart png loads and coordinates
     heart1 = pygame.image.load("assets/pngs/red_heart.png").convert_alpha()
@@ -46,10 +38,10 @@ def game(my_difficulty_level):
     heart3 = pygame.transform.scale(heart3, (heart3.get_width() * 2.5, heart3.get_height() * 2.5))
 
     #change hearts based on lives and game over text
-    if lives == 2:
+    if lives <= 2:
         heart3 = pygame.image.load("assets/pngs/grey_heart.png").convert_alpha()
         heart3 = pygame.transform.scale(heart3, (heart3.get_width() * 2.5, heart3.get_height() * 2.5))
-    elif lives == 1:
+    elif lives <= 1:
         heart2 = pygame.image.load("assets/pngs/grey_heart.png").convert_alpha()
         heart2 = pygame.transform.scale(heart2, (heart2.get_width() * 2.5, heart2.get_height() * 2.5))
     elif lives == 0:
@@ -63,11 +55,13 @@ def game(my_difficulty_level):
     screen.blit(heart1, (10, 800))
     screen.blit(heart2, (90, 800))
     screen.blit(heart3, (170, 800))
-    
+
+    score = Score()
+    score.render()
 
     #draw map
-    myMap = Map()
-    myMap.render(screen)
+    myMap = Map(score)
+    myMap.render()
 
     #update screen
     pygame.display.flip()
@@ -84,13 +78,13 @@ def game(my_difficulty_level):
             #player travel directions based on WASD keys
             if event.type == pygame.KEYDOWN: #checks for keys being pressed
                 if event.key == pygame.K_a:
-                    myMap.player.move_left(screen)
+                    myMap.player.move(DirEnum.LEFT)
                 if event.key == pygame.K_d:
-                    myMap.player.move_right(screen)
+                    myMap.player.move(DirEnum.RIGHT)
                 if event.key == pygame.K_w:
-                    myMap.player.move_up(screen)
+                    myMap.player.move(DirEnum.UP)
                 if event.key == pygame.K_s:
-                    myMap.player.move_down(screen)
+                    myMap.player.move(DirEnum.DOWN)
             # if event.type == pygame.KEYUP: #checks for keys being released
             #     if event.key == pygame.K_a:
             #         moving_left = False

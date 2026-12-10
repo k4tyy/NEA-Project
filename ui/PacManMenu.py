@@ -17,6 +17,7 @@ class Button:
         if self.rect.collidepoint(mouse_pos):
             return self.function()
 
+
 #states functions called by buttons
 def select_level():
     return ui_mode.SELECT_LEVEL
@@ -49,6 +50,7 @@ def menu():
                 running = False
                 pygame.quit()
             elif event.type == pygame.MOUSEBUTTONDOWN:
+                #return next game state
                 new_state = play_button.clicked(event.pos)
                 if new_state:
                     return new_state
@@ -100,4 +102,3 @@ def menu():
         screen.blit(text, text_rect)
 
         pygame.display.flip()
-
