@@ -1,5 +1,68 @@
 import pygame
 from enum import Enum, auto
+import random
+
+from collections import deque
+
+class Dfs:
+    def __init__(self, myMap: Map):
+        #initialise array grid for map
+        self.grid = [[0 for _ in range(Map.WIDTH)] for _ in range(Map.HEIGHT)]
+
+        #loops to set up grid from the map
+        for y in range(Map.HEIGHT):
+            for x in range(Map.WIDTH):
+                if type(myMap.tiles[x][y].feature) is Map.Tile.NoFeature:
+                    self.grid[x][y] = 1
+
+    def solve_maze(self, start, end):
+        rows, cols = len(self.grid), len(self.grid[0])
+
+        queue = deque([(start, [start])])
+        visited = {start}
+
+        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+        while queue:
+            (r, c), path = queue.popleft()
+
+            if (r, c) == end:
+                return path
+
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+
+                if (0 <= nr < rows and 0 <= nc < cols and 
+                    self.grid[nr][nc] == 0 and (nr, nc) not in visited):
+                    visited.add((nr, nc))
+                    queue.append(((nr, nc), path + [(nr, nc)]))
+
+        return None
+
+    def work_out_direction(self, start: Map.Tile, end: Map.Tile) -> DirEnum:
+        route = self.solve_maze((start.x, start.y), 
+                                (end.x, end.y))
+
+        if len(route) == 1:
+            return None
+
+        (nx, ny) = route[1]
+
+        if nx == start.x and ny == start.y - 1:
+            return DirEnum.UP
+
+        if nx == start.x and ny == start.y + 1:
+            return DirEnum.DOWN
+        
+        if nx == start.x - 1 and ny == start.y:
+            return DirEnum.LEFT
+
+        if nx == start.x + 1 and ny == start.y:
+            return DirEnum.RIGHT
+
+        #Bomb out
+        NotImplementedError
+
 
 class Score:
 
@@ -38,6 +101,7 @@ class Map:
     HEIGHT = 17
 
     BACKGROUND_COLOUR = (34, 34, 77)
+
         
     ###################################################################################
     #tile class - subclass of Map
@@ -142,7 +206,24 @@ class Map:
 
         #center of each tile
         def center(self) -> tuple[int, int]:
-            return self.left() + Map.Tile.WIDTH / 2, self.top() + Map.Tile.HEIGHT / 2
+            return self.left() + Map.Tile.WIDTH // 2, self.top() + Map.Tile.HEIGHT // 2
+
+         #check for clear path
+        def can_move(self, direction: DirEnum):
+            if direction == DirEnum.LEFT:
+                return not self.has_left
+            
+            if direction == DirEnum.RIGHT:
+                return not self.has_right
+
+            if direction == DirEnum.UP:
+                return not self.has_top
+
+            if direction == DirEnum.DOWN:
+                return not self.has_bottom
+
+            #Should never reach here
+            NotImplemented
 
         #adjacent tile functions
         def next_tile(self, direction: DirEnum) -> Map.Tile:
@@ -244,26 +325,9 @@ class Map:
                         (self.position.left() + (Map.Tile.WIDTH - img_player.get_width())//2,
                           self.position.top() + (Map.Tile.HEIGHT - img_player.get_height())//2))
 
-
-        #check for clear path
-        def can_move(self, direction: DirEnum):
-            if direction == DirEnum.LEFT:
-                return not self.position.has_left
-            
-            if direction == DirEnum.RIGHT:
-                return not self.position.has_right
-
-            if direction == DirEnum.UP:
-                return not self.position.has_top
-
-            if direction == DirEnum.DOWN:
-                return not self.position.has_bottom
-
-            NotImplemented
-
         #movement function
         def move(self, direction: DirEnum):
-            if not self.can_move(direction):
+            if not self.position.can_move(direction):
                 return
             
             old_position = self.position
@@ -280,19 +344,55 @@ class Map:
             pygame.display.flip()
 
     class Enemy:
-        def __init__(self, start: Map.Tile):
-                    self.position = start
+        def __init__(self, img_name: str, start: Map.Tile):
+            self.position = start
+            img = pygame.image.load(f"assets/pngs/{img_name}.png")
+            self.img = pygame.transform.scale(img, (img.get_width() * 0.4, img.get_height() * 0.5))
+
+            self.TICK_ENEMY_HEARTBEAT = pygame.event.custom_type()
+            tick_event = pygame.event.Event(self.TICK_ENEMY_HEARTBEAT, {"enemy": self})
+            pygame.time.set_timer(tick_event, 200)
+
+        def heart_beat(self):
+            #random_value = random.choice(list(DirEnum))
+
+            number = random.randint(1, 10)
+
+            if number < 8:
+                return
+
+            myMap = self.position.myMap
+
+            way_to_go = myMap.myDfs.work_out_direction(self.position, myMap.player.position)
+
+            if way_to_go is None:
+                pass
+            else:   
+                self.move(way_to_go)
+
+        #movement function
+        def move(self, direction: DirEnum):
+            if not self.position.can_move(direction):
+                return
+            
+            old_position = self.position
+                
+            #TODO: Code to make it slide
+
+            self.position = old_position.next_tile(direction) 
+            old_position.render()
+
+            self.render()
+
+            pygame.display.flip()
 
         #display player image
         def render(self):
             screen = pygame.display.get_surface()
 
-            img_enemy = pygame.image.load("assets/pngs/pink_alien.png")
-            img_enemy = pygame.transform.scale(img_enemy, (img_enemy.get_width() * 0.4, img_enemy.get_height() * 0.5))
-
-            screen.blit(img_enemy, 
-                        (self.position.left() + (Map.Tile.WIDTH - img_enemy.get_width())//2,
-                        self.position.top() + (Map.Tile.HEIGHT - img_enemy.get_height())//2))
+            screen.blit(self.img, 
+                        (self.position.left() + (Map.Tile.WIDTH - self.img.get_width())//2,
+                        self.position.top() + (Map.Tile.HEIGHT - self.img.get_height())//2))
 
     #create actual map       
     def __init__(self, score: Score):
@@ -386,12 +486,20 @@ class Map:
                 if this_tile.has_right:
                     this_tile.next_tile(DirEnum.RIGHT).has_left = True
 
+        self.myDfs = Dfs(self)
+            # route = myDfs.solve_maze((myMap.enemy1.position.x,
+            #                   myMap.enemy1.position.y), 
+            #                   (myMap.player.position.x,
+            #                    myMap.player.position.y))
+
         #draw player at set coordinate
         self.player = Map.Player(self.tiles[8][12])
 
-        #draw enemy 1
-        self.enemy1 = Map.Enemy(self.tiles[8][7])
-
+        #create enemies
+        self.enemy1 = Map.Enemy("orange_alien", self.tiles[6][7])
+        self.enemy2 = Map.Enemy("pink_alien", self.tiles[7][7])
+        self.enemy3 = Map.Enemy("redish_alien", self.tiles[8][7])
+        self.enemy4 = Map.Enemy("ufo", self.tiles[9][7])
 
     #calculate map size
     def map_width(self):

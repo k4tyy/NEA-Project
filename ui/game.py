@@ -1,5 +1,5 @@
 import sys
-import time
+from algorithms.dfs import Dfs
 import pygame
 from ui.map import Map
 from ui.map import Score
@@ -63,6 +63,9 @@ def game(my_difficulty_level):
     myMap = Map(score)
     myMap.render()
     myMap.enemy1.render()
+    myMap.enemy2.render()
+    myMap.enemy3.render()
+    myMap.enemy4.render()
 
     #update screen
     pygame.display.flip()
@@ -76,8 +79,18 @@ def game(my_difficulty_level):
                 running = False
                 pygame.quit()
                 sys.exit()
-            #player travel directions based on WASD keys
-            if event.type == pygame.KEYDOWN: #checks for keys being pressed
+
+            elif event.type in {
+                myMap.enemy1.TICK_ENEMY_HEARTBEAT,
+                myMap.enemy2.TICK_ENEMY_HEARTBEAT,
+                myMap.enemy3.TICK_ENEMY_HEARTBEAT,
+                myMap.enemy4.TICK_ENEMY_HEARTBEAT
+            }:
+                enemy = event.enemy
+                enemy.heart_beat()
+
+            elif event.type == pygame.KEYDOWN: #checks for keys being pressed
+                #player travel directions based on WASD keys
                 if event.key == pygame.K_a:
                     myMap.player.move(DirEnum.LEFT)
                 if event.key == pygame.K_d:
