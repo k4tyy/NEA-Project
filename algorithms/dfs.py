@@ -57,11 +57,9 @@ class Dfs:
         if nx == start.x + 1 and ny == start.y:
             return DirEnum.RIGHT
 
-        #Bomb out
+        #bomb out
         NotImplementedError
     
-
-
     # def check_is_goal_reached(self, current_node: Map.Tile, goal_node: Map.Tile):
     #     if current_node == goal_node:
     #         return True

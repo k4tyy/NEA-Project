@@ -70,7 +70,7 @@ class Map:
                 pass
 
         class Pellet:
-            COLOUR = (66, 168, 129)
+            COLOUR = (245, 223, 27)
 
             def __init__(self, tile: Map.Tile):
                 self.position = tile
@@ -89,10 +89,30 @@ class Map:
 
                     self.position.myMap.score.add(10)
 
-            
+        class Power_up_pellet:
+            COLOUR = (245, 223, 27)
 
-        #TODO add powerup boost class
+            def __init__(self, tile: Map.Tile):
+                self.position = tile
+                self.has_power_up_pellet = True
 
+            def render(self):
+                screen = pygame.display.get_surface()
+
+                #draw power up pellet
+                if self.has_power_up_pellet:
+                    pygame.draw.circle(screen, Map.Tile.Pellet.COLOUR, self.position.center(), 6)
+
+            def step_on(self):
+                if self.has_power_up_pellet:
+                    self.has_power_up_pellet = False
+
+                    #TODO:
+                    #slow down ghosts
+                    #can eat ghosts which respawn in the centre, giving points (200, 400, 800, 1600)
+                    #get more points from a pellet (50)
+                    #ghosts flash white
+                    #duration changes by level (6, 5, 4, 3, 2, 1)
 
         def __init__(self, x: int, y:int, map: Map):
             self.x = x
@@ -468,6 +488,26 @@ class Map:
         self.tiles[0][7].has_left = False
         self.tiles[Map.WIDTH - 1][7].has_right = False
 
+        self.tiles[0][1].feature = Map.Tile.NoFeature(self.tiles[0][1])
+        self.tiles[0][1].feature = Map.Tile.Power_up_pellet(self.tiles[0][1])
+
+        self.tiles[16][1].feature = Map.Tile.NoFeature(self.tiles[16][1])
+        self.tiles[16][1].feature = Map.Tile.Power_up_pellet(self.tiles[16][1])
+
+        self.tiles[0][12].feature = Map.Tile.NoFeature(self.tiles[0][12])
+        self.tiles[0][12].feature = Map.Tile.Power_up_pellet(self.tiles[0][12])
+
+        self.tiles[16][12].feature = Map.Tile.NoFeature(self.tiles[16][12])
+        self.tiles[16][12].feature = Map.Tile.Power_up_pellet(self.tiles[16][12])
+
+        # self.tiles[16][1].Map.Tile.NoFeature
+        # self.tiles[16][1].Map.Tile.Power_up_pellet
+
+        # self.tiles[0][12].Map.Tile.NoFeature
+        # self.tiles[0][12].Map.Tile.Power_up_pellet
+
+        # self.tiles[16][12].Map.Tile.NoFeature
+        # self.tiles[16][12].Map.Tile.Power_up_pellet
 
         #loop through each tile in grid
         for y in range(Map.HEIGHT):
