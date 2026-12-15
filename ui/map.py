@@ -4,66 +4,6 @@ import random
 
 from collections import deque
 
-class Dfs:
-    def __init__(self, myMap: Map):
-        #initialise array grid for map
-        self.grid = [[0 for _ in range(Map.WIDTH)] for _ in range(Map.HEIGHT)]
-
-        #loops to set up grid from the map
-        for y in range(Map.HEIGHT):
-            for x in range(Map.WIDTH):
-                if type(myMap.tiles[x][y].feature) is Map.Tile.NoFeature:
-                    self.grid[x][y] = 1
-
-    def solve_maze(self, start, end):
-        rows, cols = len(self.grid), len(self.grid[0])
-
-        queue = deque([(start, [start])])
-        visited = {start}
-
-        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
-
-        while queue:
-            (r, c), path = queue.popleft()
-
-            if (r, c) == end:
-                return path
-
-            for dr, dc in directions:
-                nr, nc = r + dr, c + dc
-
-                if (0 <= nr < rows and 0 <= nc < cols and 
-                    self.grid[nr][nc] == 0 and (nr, nc) not in visited):
-                    visited.add((nr, nc))
-                    queue.append(((nr, nc), path + [(nr, nc)]))
-
-        return None
-
-    def work_out_direction(self, start: Map.Tile, end: Map.Tile) -> DirEnum:
-        route = self.solve_maze((start.x, start.y), 
-                                (end.x, end.y))
-
-        if len(route) == 1:
-            return None
-
-        (nx, ny) = route[1]
-
-        if nx == start.x and ny == start.y - 1:
-            return DirEnum.UP
-
-        if nx == start.x and ny == start.y + 1:
-            return DirEnum.DOWN
-        
-        if nx == start.x - 1 and ny == start.y:
-            return DirEnum.LEFT
-
-        if nx == start.x + 1 and ny == start.y:
-            return DirEnum.RIGHT
-
-        #Bomb out
-        NotImplementedError
-
-
 class Score:
 
     def __init__(self):
@@ -149,6 +89,8 @@ class Map:
 
                     self.position.myMap.score.add(10)
 
+            
+
         #TODO add powerup boost class
 
 
@@ -231,10 +173,10 @@ class Map:
                 if self.x > 0:
                     return self.myMap.tiles[self.x - 1][self.y]
                 else:
-                    return self.myMap.tiles[self.myMap.WIDTH - 1][self.y]
+                    return self.myMap.tiles[Map.WIDTH - 1][self.y]
 
             if direction == DirEnum.RIGHT:
-                if self.x < self.myMap.WIDTH - 1:
+                if self.x < Map.WIDTH - 1:
                     return self.myMap.tiles[self.x + 1][self.y]
                 else:
                     return self.myMap.tiles[0][self.y]
@@ -246,7 +188,7 @@ class Map:
                     return self
 
             if direction == DirEnum.DOWN:
-                if self.y < (self.myMap.HEIGHT - 1):
+                if self.y < (Map.HEIGHT - 1):
                     return self.myMap.tiles[self.x][self.y + 1]
                 else:
                     return self
@@ -363,7 +305,8 @@ class Map:
 
             myMap = self.position.myMap
 
-            way_to_go = myMap.myDfs.work_out_direction(self.position, myMap.player.position)
+            #way_to_go = myMap.myDfs.work_out_direction(self.position, myMap.player.position)
+            way_to_go = self.work_out_direction()
 
             if way_to_go is None:
                 pass
@@ -385,6 +328,61 @@ class Map:
             self.render()
 
             pygame.display.flip()
+
+        def route_to_player(self):
+            start = self.position
+
+            myMap = self.position.myMap
+            player = myMap.player
+            end = player.position
+
+            #rows, cols = Map.HEIGHT, Map.WIDTH
+    
+            queue = deque([(start, [start])])
+            visited = {start}
+    
+            directions = list(DirEnum)
+    
+            while queue:
+                tile, path = queue.popleft()
+    
+                if tile == end:
+                    return path
+    
+                for i in directions:
+                    
+                    if tile.can_move(i):
+                        next_tile = tile.next_tile(i)
+                        if next_tile not in visited:
+                            visited.add(next_tile)
+                            queue.append((next_tile, path + [next_tile]))
+    
+            return None
+           
+        def work_out_direction(self) -> DirEnum:
+            route = self.route_to_player()
+    
+            if len(route) == 1:
+                return None
+    
+            tile = route[1]
+
+            myPosition = self.position
+    
+            if tile == myPosition.next_tile(DirEnum.UP):
+                return DirEnum.UP
+    
+            if tile == myPosition.next_tile(DirEnum.DOWN):
+                return DirEnum.DOWN
+            
+            if tile == myPosition.next_tile(DirEnum.LEFT):
+                return DirEnum.LEFT
+    
+            if tile == myPosition.next_tile(DirEnum.RIGHT):
+                return DirEnum.RIGHT
+    
+            #Bomb out
+            NotImplementedError
 
         #display player image
         def render(self):
@@ -485,13 +483,7 @@ class Map:
                     this_tile.next_tile(DirEnum.LEFT).has_right = True
                 if this_tile.has_right:
                     this_tile.next_tile(DirEnum.RIGHT).has_left = True
-
-        self.myDfs = Dfs(self)
-            # route = myDfs.solve_maze((myMap.enemy1.position.x,
-            #                   myMap.enemy1.position.y), 
-            #                   (myMap.player.position.x,
-            #                    myMap.player.position.y))
-
+        
         #draw player at set coordinate
         self.player = Map.Player(self.tiles[8][12])
 
@@ -578,3 +570,24 @@ class Map:
                 this_tile.render()
 
         self.player.render(DirEnum.UP)
+
+    def count_pellets(self) -> int:
+        no_of_pellets = 0
+        #loops to run through each tile of the map
+        for y in range(Map.HEIGHT):
+            for x in range(Map.WIDTH):
+                this_tile = self.tiles[x][y]
+                feature = this_tile.feature
+                if type(this_tile.feature) is Map.Tile.Pellet:
+                    feature = this_tile.feature
+                    if feature.has_pellet:
+                        no_of_pellets += 1
+
+        return no_of_pellets
+
+    def stop_heart_beat(self):
+        pygame.time.set_timer(self.enemy1.TICK_ENEMY_HEARTBEAT, 0)
+        pygame.time.set_timer(self.enemy2.TICK_ENEMY_HEARTBEAT, 0)
+        pygame.time.set_timer(self.enemy3.TICK_ENEMY_HEARTBEAT, 0)
+        pygame.time.set_timer(self.enemy4.TICK_ENEMY_HEARTBEAT, 0)
+        

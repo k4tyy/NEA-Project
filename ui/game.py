@@ -4,6 +4,7 @@ import pygame
 from ui.map import Map
 from ui.map import Score
 from ui.map import DirEnum
+# from ui.map import Pellet
 
 #paused tab creation
 def pause_game():
@@ -27,6 +28,7 @@ def game(my_difficulty_level):
     #fonts
     big_font = pygame.font.Font("assets/fonts/PixelOperatorMono8-Bold.ttf", 75)
 
+   
     #heart png loads and coordinates
     heart1 = pygame.image.load("assets/pngs/red_heart.png").convert_alpha()
     heart1 = pygame.transform.scale(heart1, (heart1.get_width() * 2.5, heart1.get_height() * 2.5))
@@ -67,6 +69,7 @@ def game(my_difficulty_level):
     myMap.enemy3.render()
     myMap.enemy4.render()
 
+
     #update screen
     pygame.display.flip()
 
@@ -99,6 +102,20 @@ def game(my_difficulty_level):
                     myMap.player.move(DirEnum.UP)
                 if event.key == pygame.K_s:
                     myMap.player.move(DirEnum.DOWN)
+
+                balls = myMap.count_pellets()
+
+                if event.key == pygame.K_k:
+                    balls = 0
+    
+                #count pellets to win
+                if balls == 0:
+                    myMap.stop_heart_beat()
+                    you_win_text: pygame.Surface = big_font.render("YOU WIN", True, (226, 171, 94))
+                    screen.blit(you_win_text, ((screen.get_width() - you_win_text.get_width()) // 2, (screen.get_height() - you_win_text.get_height())//2))
+                    pygame.display.flip()
+
+
             # if event.type == pygame.KEYUP: #checks for keys being released
             #     if event.key == pygame.K_a:
             #         moving_left = False
