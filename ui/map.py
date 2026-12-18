@@ -500,15 +500,6 @@ class Map:
         self.tiles[16][12].feature = Map.Tile.NoFeature(self.tiles[16][12])
         self.tiles[16][12].feature = Map.Tile.Power_up_pellet(self.tiles[16][12])
 
-        # self.tiles[16][1].Map.Tile.NoFeature
-        # self.tiles[16][1].Map.Tile.Power_up_pellet
-
-        # self.tiles[0][12].Map.Tile.NoFeature
-        # self.tiles[0][12].Map.Tile.Power_up_pellet
-
-        # self.tiles[16][12].Map.Tile.NoFeature
-        # self.tiles[16][12].Map.Tile.Power_up_pellet
-
         #loop through each tile in grid
         for y in range(Map.HEIGHT):
             for x in range(Map.WIDTH):
@@ -630,4 +621,3 @@ class Map:
         pygame.time.set_timer(self.enemy2.TICK_ENEMY_HEARTBEAT, 0)
         pygame.time.set_timer(self.enemy3.TICK_ENEMY_HEARTBEAT, 0)
         pygame.time.set_timer(self.enemy4.TICK_ENEMY_HEARTBEAT, 0)
-        
